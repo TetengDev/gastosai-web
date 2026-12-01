@@ -82,9 +82,15 @@ const daysFromToday = (n: number) => {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 };
 
+/** `yyyy-mm` of the month before `month`. */
+const monthBefore = (month: string) => {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
+};
+
 const currentMonth = manilaMonth();
 const [cy, cm] = currentMonth.split("-").map(Number);
-const prevMonth = new Date(Date.UTC(cy, cm - 2, 1)).toISOString().slice(0, 7);
+const prevMonth = monthBefore(currentMonth);
 const daysInMonth = new Date(cy, cm, 0).getDate();
 /** Noon in Manila on `day` of the fixtures' month, for tests that fake the clock. The fixtures
  *  are keyed to the real month, so a hard-coded date only agrees with them in that month. */
@@ -213,9 +219,14 @@ const meralco = (dueDate: string) => bill({ id: 7, name: "Meralco", amount: 254_
 const upcomingByMonth = (byMonth: Record<string, UpcomingBillResponse[]>) =>
   mockGetUpcomingBills.mockImplementation((m: string) => Promise.resolve(byMonth[m] ?? []));
 
-const budgets = (current: BudgetSummaryResponse, previous: BudgetSummaryResponse = PREV_BUDGET) =>
+/** `lastMonth` defaults to the real clock's; a test that fakes the clock passes the faked one. */
+const budgets = (
+  current: BudgetSummaryResponse,
+  previous: BudgetSummaryResponse = PREV_BUDGET,
+  lastMonth: string = prevMonth,
+) =>
   mockGetBudgetSummary.mockImplementation((m: string) =>
-    Promise.resolve(m === prevMonth ? previous : { ...current, month: m }),
+    Promise.resolve({ ...(m === lastMonth ? previous : current), month: m }),
   );
 
 const text = (el: Element) => el.textContent ?? "";
@@ -548,6 +559,9 @@ describe("Dashboard render", () => {
     const loaded = async (at: string) => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(new Date(at));
+      // Last month is the faked clock's, not the real one's: in December the real last month is
+      // November, which would serve the over-budget fixture as this month and add a budget row.
+      budgets(BUDGET, PREV_BUDGET, monthBefore(manilaMonth()));
       mount();
       await screen.findByTestId("hero-status");
     };
@@ -608,8 +622,9 @@ describe("Dashboard render", () => {
       mockGetRecurring.mockResolvedValue([recurring({ paidThisMonth: true, lastPaidMonth: "2026-10" })]);
       await loaded("2026-10-28T04:00:00Z");
 
-      // Budget rows may share the list (the fixtures' last month can land on October), so count bills.
-      expect(attentionRows().filter((r) => r.includes("Meralco"))).toHaveLength(1);
+      const rows = attentionRows();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toContain("Meralco");
       expect(screen.queryByRole("button", { name: "Mark paid: Meralco" })).toBeNull();
     });
 
