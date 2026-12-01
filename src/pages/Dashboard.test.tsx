@@ -622,8 +622,9 @@ describe("Dashboard render", () => {
       mockGetRecurring.mockResolvedValue([recurring({ paidThisMonth: true, lastPaidMonth: "2026-10" })]);
       await loaded("2026-10-28T04:00:00Z");
 
-      // Budget rows may share the list (the fixtures' last month can land on October), so count bills.
-      expect(attentionRows().filter((r) => r.includes("Meralco"))).toHaveLength(1);
+      const rows = attentionRows();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toContain("Meralco");
       expect(screen.queryByRole("button", { name: "Mark paid: Meralco" })).toBeNull();
     });
 
