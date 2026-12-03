@@ -38,6 +38,7 @@ fixing commit or PR in place of an issue.
 | 2026-11-19 | `modern-web-guidance` legacy-scan, [TEN-547](https://linear.app/tengdev/issue/TEN-547) | A dark-OS user saw the page paint light, then flip dark, on every load | `App.tsx` added the `.dark` class in a `useEffect`, after first paint | [TEN-547](https://linear.app/tengdev/issue/TEN-547) | fixed in `7ed7d28` |
 | 2026-11-19 | `modern-web-guidance` legacy-scan, [TEN-547](https://linear.app/tengdev/issue/TEN-547) | In dark mode, scrollbars, date pickers, selects and autofill backgrounds stayed light | No `color-scheme` was declared anywhere, so the browser themed native UI as light | [TEN-547](https://linear.app/tengdev/issue/TEN-547) | fixed in `7ed7d28` |
 | 2026-11-19 | `modern-web-guidance` legacy-scan, [TEN-547](https://linear.app/tengdev/issue/TEN-547) | After the first visit the app never followed the OS scheme again, even for users who never touched the toggle | `App.tsx` wrote `theme` to `localStorage` on every load, so the first visit's OS scheme was pinned for good | [TEN-547](https://linear.app/tengdev/issue/TEN-547) | fixed in `7ed7d28` |
+| 2026-11-19 | [TEN-547](https://linear.app/tengdev/issue/TEN-547) review | The register page's magic-link email input had no accessible name; its purpose was given only by nearby text a screen reader does not tie to it | "Email me a sign-in link" was a `<p>` beside the input, not a `<label>` tied to it by `htmlFor`/`id` | [TEN-548](https://linear.app/tengdev/issue/TEN-548) | fixed in `b013683` |
 
 ## Tests and tooling
 
