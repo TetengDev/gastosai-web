@@ -27,8 +27,9 @@ export const PISO_MARK_THRESHOLD = 32;
  * The six colour roles, each resolved from an existing token in `src/index.css`.
  *
  * Every one is a `var(--ga-*)` reference rather than a literal, which is what makes dark mode
- * work from one file: `.dark` redefines `--ga-green-hi`, `--ga-surface3` and the warn pair, and
- * the body/line swap falls out of that with no second code path in the component.
+ * work from one file: the `@variant dark` block in `src/index.css` redefines `--ga-green-hi`,
+ * `--ga-surface3` and the warn pair, and the body/line swap falls out of that with no second code
+ * path in the component.
  *
  * `bodyMint` and `line` are deliberately the `--ga-green-soft` / `--ga-green-hi` pair, whose two
  * values swap between themes: `#003c33` on `#9fe3c9` at 8.44:1 in light, `#7fd6b8` on `#003c33`
