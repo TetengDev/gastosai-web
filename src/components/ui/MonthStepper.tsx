@@ -23,7 +23,7 @@ export default function MonthStepper({ month, onChange }: { month: string; onCha
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       </button>
-      <span aria-live="polite" className="min-w-[9rem] text-center text-sm font-medium text-ink-hi">
+      <span aria-live="polite" className="px-1 text-center text-sm font-medium text-ink-hi sm:min-w-[9rem]">
         {formatMonth(month)}
       </span>
       <button
