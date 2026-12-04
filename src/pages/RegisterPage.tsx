@@ -149,8 +149,9 @@ export default function RegisterPage() {
             </div>
           ) : (
             <form onSubmit={handleMagicLink} className="space-y-3">
-              <p className="text-sm font-medium text-ink">Email me a sign-in link</p>
+              <label htmlFor="magic-email" className="block text-sm font-medium text-ink">Email me a sign-in link</label>
               <input
+                id="magic-email"
                 type="email"
                 name="magic-email"
                 autoComplete="email"
