@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import {
   createBudget,
   deleteAllBudgets,
@@ -14,6 +14,7 @@ import type { Category } from "../api/categories";
 import BudgetRuleCard from "../components/BudgetRuleCard";
 import CategoryCombobox from "../components/CategoryCombobox";
 import CurrencySelect from "../components/CurrencySelect";
+import MonthStepper from "../components/ui/MonthStepper";
 import { Button, ConfirmDialog, IconButton, Modal, PageHeader, ProgressMeter, SelectionBar } from "../components/ui";
 import { useMultiSelect } from "../hooks/useMultiSelect";
 import { RATE_TTL_MS, rateCache } from "../lib/cache";
@@ -25,15 +26,6 @@ import { PISO_LABELS } from "../brand/pisoTokens";
 import { centavosToAmount, currencySymbol, formatCentavos, formatCurrencyAmount, formatMonth, manilaMonth, parseAmountToCentavos } from "../lib/formatters";
 
 const currentMonth = () => manilaMonth();
-
-/** `yyyy-mm` moved by whole months. Calendar arithmetic on the key, not on any amount. */
-function shiftMonth(yyyyMM: string, delta: number): string {
-  const [y, m] = yyyyMM.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1 + delta, 1)).toISOString().slice(0, 7);
-}
-
-const STEP_CLASS =
-  "grid h-10 w-10 cursor-pointer place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-hi focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
 
 export default function Budget() {
   const [month, setMonth] = useState(currentMonth);
@@ -324,7 +316,6 @@ export default function Budget() {
   const mood = pisoMoodFor({ bands, hasExpenses: true });
   const moodName = PISO_LABELS[mood] ?? (bands.length > 0 ? "All budgets on track" : "No budget figures");
   const stale = dataMonth !== month;
-  const atCurrentMonth = month >= currentMonth();
 
   const inputClass = "w-full rounded-xl border border-edge-input bg-input px-4 py-2.5 text-sm text-ink";
   const labelClass = "mb-1.5 block text-sm font-medium text-ink";
@@ -374,30 +365,7 @@ export default function Budget() {
             onDeleteAll={budgets.length > 0 && !stale ? () => setConfirmDeleteAll(true) : undefined}
             actions={
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center rounded-full border border-edge-input bg-surface p-0.5">
-                  <button
-                    type="button"
-                    aria-label="Previous month"
-                    onClick={() => setMonth((m) => shiftMonth(m, -1))}
-                    className={STEP_CLASS}
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <span aria-live="polite" className="min-w-[9rem] text-center text-sm font-medium text-ink-hi">
-                    {formatMonth(month)}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Next month"
-                    // aria-disabled, not disabled: a disabled button drops focus the moment the
-                    // step that reached the current month lands.
-                    onClick={() => { if (!atCurrentMonth) setMonth((m) => shiftMonth(m, 1)); }}
-                    aria-disabled={atCurrentMonth}
-                    className={STEP_CLASS}
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                <MonthStepper month={month} onChange={setMonth} />
                 <IconButton onClick={() => { void load(); }} title="Reload">
                   <RotateCcw className="h-4 w-4" />
                 </IconButton>
