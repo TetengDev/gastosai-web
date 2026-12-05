@@ -327,11 +327,12 @@ describe("Dashboard render", () => {
     // The server's `percentUsed`, never the client's 812,345 / 1,500,000 (54%).
     expect(meter).toHaveAttribute("aria-valuenow", "61");
     // The hero figure is all of this month's spend; the meter counts budgeted categories only
-    // (BudgetService sums `totalSpent` over budget lines), so the caption has to say so.
+    // (BudgetService sums `totalSpent` over budget lines), so the caption has to say so (TEN-581).
+    // It says so in words only: the browser does not work out the unbudgeted remainder.
     expect(text(hero())).toContain(
-      `${formatCentavos(BUDGET.totalSpent)} of ${formatCentavos(BUDGET.totalBudgeted)} budgeted · 61%`,
+      `${formatCentavos(BUDGET.totalSpent)} of ${formatCentavos(BUDGET.totalBudgeted)} in budgeted categories · 61%`,
     );
-    expect(text(hero())).toContain("₱8,123.45 of ₱15,000.00 budgeted · 61%");
+    expect(text(hero())).toContain("₱8,123.45 of ₱15,000.00 in budgeted categories · 61%");
   });
 
   it("keeps its own guard: no meter when nothing is budgeted, since the server's 0 also means nothing spent", async () => {
@@ -880,20 +881,6 @@ describe("Dashboard render", () => {
       const recent = within(section("recent")!);
       expect(recent.getByText("Latest · any month")).toBeInTheDocument();
       expect(recent.getByText(formatDate(earlier.date))).toBeInTheDocument();
-    });
-
-    it("states the spend in categories with no budget, when the month total is above the budgeted spend", async () => {
-      await setup();
-
-      // 1,157,395 this month, 812,345 of it in budgeted categories.
-      expect(text(hero())).toContain("₱3,450.50 in categories with no budget");
-    });
-
-    it("adds no such line when every peso spent is in a budgeted category", async () => {
-      mockGetMonthlyComparison.mockResolvedValue({ ...MOM, currentTotal: BUDGET.totalSpent });
-      await setup();
-
-      expect(text(hero())).not.toContain("in categories with no budget");
     });
   });
 

@@ -411,16 +411,11 @@ export default function Dashboard() {
             height={10}
           />
           <p className="m-0 mt-2 font-mono text-xs tabular-nums text-ink">
-            {formatCentavos(budgetSummary.totalSpent)} of {formatCentavos(budgetSummary.totalBudgeted)} budgeted ·{" "}
-            {usedPercent}%
+            {/* `totalSpent` counts budgeted categories only, so it can sit below the hero total;
+                the words say so rather than the browser working out the rest (TEN-581). */}
+            {formatCentavos(budgetSummary.totalSpent)} of {formatCentavos(budgetSummary.totalBudgeted)} in budgeted
+            categories · {usedPercent}%
           </p>
-          {/* shortcut: the contract has no unbudgeted figure, so it is the month total less the
-              budgeted spend (integer centavos); move it server-side if the contract gains one. */}
-          {total > budgetSummary.totalSpent && (
-            <p className="m-0 mt-1 font-mono text-xs tabular-nums text-ink">
-              {formatCentavos(total - budgetSummary.totalSpent)} in categories with no budget
-            </p>
-          )}
         </div>
       )}
 
