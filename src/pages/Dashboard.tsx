@@ -411,8 +411,10 @@ export default function Dashboard() {
             height={10}
           />
           <p className="m-0 mt-2 font-mono text-xs tabular-nums text-ink">
-            {formatCentavos(budgetSummary.totalSpent)} of {formatCentavos(budgetSummary.totalBudgeted)} budgeted ·{" "}
-            {usedPercent}%
+            {/* `totalSpent` counts budgeted categories only, so it can sit below the hero total;
+                the words say so rather than the browser working out the rest (TEN-581). */}
+            {formatCentavos(budgetSummary.totalSpent)} of {formatCentavos(budgetSummary.totalBudgeted)} in categories
+            with a budget · {usedPercent}%
           </p>
         </div>
       )}
@@ -524,9 +526,13 @@ export default function Dashboard() {
           Recent
         </h2>
         {recentExpenses.length > 0 && (
-          <Link to="/expenses" className="text-sm font-medium text-ink-hi underline-offset-4 hover:underline">
-            See all expenses
-          </Link>
+          <>
+            {/* The list is the latest five from any month; each row carries its own date. */}
+            <span className="mr-auto text-xs text-ink-3">Latest · any month</span>
+            <Link to="/expenses" className="text-sm font-medium text-ink-hi underline-offset-4 hover:underline">
+              See all expenses
+            </Link>
+          </>
         )}
       </div>
       {recentExpenses.length === 0 ? (
@@ -565,11 +571,12 @@ export default function Dashboard() {
           <InfoTip text="Your total spend per category (all time), longest bar = highest spend." />
         </div>
         {/* Metadata, not navigation — so it reads as a caption rather than a fifth eyebrow. */}
-        {categoryData.length > 0 && (
-          <span className="shrink-0 text-xs text-ink-3">
-            {categoryData.length} {categoryData.length === 1 ? "category" : "categories"}
-          </span>
-        )}
+        {/* The report is all time, beside cards that are this month, so the card says so (TEN-581). */}
+        <span className="shrink-0 text-xs text-ink-3">
+          All time
+          {categoryData.length > 0 &&
+            ` · ${categoryData.length} ${categoryData.length === 1 ? "category" : "categories"}`}
+        </span>
       </div>
       {chartData.length === 0 ? (
         <div className="flex h-[200px] items-center justify-center text-sm text-ink-3">
