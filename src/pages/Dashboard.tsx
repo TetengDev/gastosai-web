@@ -413,8 +413,8 @@ export default function Dashboard() {
           <p className="m-0 mt-2 font-mono text-xs tabular-nums text-ink">
             {/* `totalSpent` counts budgeted categories only, so it can sit below the hero total;
                 the words say so rather than the browser working out the rest (TEN-581). */}
-            {formatCentavos(budgetSummary.totalSpent)} of {formatCentavos(budgetSummary.totalBudgeted)} in budgeted
-            categories · {usedPercent}%
+            {formatCentavos(budgetSummary.totalSpent)} of {formatCentavos(budgetSummary.totalBudgeted)} in categories
+            with a budget · {usedPercent}%
           </p>
         </div>
       )}
@@ -525,12 +525,14 @@ export default function Dashboard() {
         <h2 id="recent-heading" className="m-0 font-display text-lg font-medium text-ink-hi">
           Recent
         </h2>
-        {/* The list is the latest five from any month; each row carries its own date. */}
-        {recentExpenses.length > 0 && <span className="mr-auto text-xs text-ink-3">Latest · any month</span>}
         {recentExpenses.length > 0 && (
-          <Link to="/expenses" className="text-sm font-medium text-ink-hi underline-offset-4 hover:underline">
-            See all expenses
-          </Link>
+          <>
+            {/* The list is the latest five from any month; each row carries its own date. */}
+            <span className="mr-auto text-xs text-ink-3">Latest · any month</span>
+            <Link to="/expenses" className="text-sm font-medium text-ink-hi underline-offset-4 hover:underline">
+              See all expenses
+            </Link>
+          </>
         )}
       </div>
       {recentExpenses.length === 0 ? (

@@ -330,9 +330,9 @@ describe("Dashboard render", () => {
     // (BudgetService sums `totalSpent` over budget lines), so the caption has to say so (TEN-581).
     // It says so in words only: the browser does not work out the unbudgeted remainder.
     expect(text(hero())).toContain(
-      `${formatCentavos(BUDGET.totalSpent)} of ${formatCentavos(BUDGET.totalBudgeted)} in budgeted categories · 61%`,
+      `${formatCentavos(BUDGET.totalSpent)} of ${formatCentavos(BUDGET.totalBudgeted)} in categories with a budget · 61%`,
     );
-    expect(text(hero())).toContain("₱8,123.45 of ₱15,000.00 in budgeted categories · 61%");
+    expect(text(hero())).toContain("₱8,123.45 of ₱15,000.00 in categories with a budget · 61%");
   });
 
   it("keeps its own guard: no meter when nothing is budgeted, since the server's 0 also means nothing spent", async () => {
@@ -871,7 +871,15 @@ describe("Dashboard render", () => {
       expect(within(section("categories")!).getByText("All time · 2 categories")).toBeInTheDocument();
     });
 
-    it("says Recent spans any month, and dates a row from an earlier month", async () => {
+    it("still names the period, with no count, when the category report is empty", async () => {
+      mockGetCategoryReport.mockResolvedValue([]);
+      await setup();
+      fireEvent.click(screen.getByRole("button", { name: /Insights/ }));
+
+      expect(within(section("categories")!).getByText(/^All time$/)).toBeInTheDocument();
+    });
+
+    it("labels Recent as the latest from any month", async () => {
       const earlier = expense({ id: 3, description: "Last month's run", date: `${prevMonth}-20T09:00:00` });
       mockGetExpensesPage.mockResolvedValue(
         page([expense({ id: 4, description: "This month's run", date: `${currentMonth}-10T09:00:00` }), earlier]),
@@ -881,6 +889,13 @@ describe("Dashboard render", () => {
       const recent = within(section("recent")!);
       expect(recent.getByText("Latest · any month")).toBeInTheDocument();
       expect(recent.getByText(formatDate(earlier.date))).toBeInTheDocument();
+    });
+
+    it("shows no Recent label when there are no expenses", async () => {
+      mockGetExpensesPage.mockResolvedValue(page([]));
+      await setup();
+
+      expect(within(section("recent")!).queryByText("Latest · any month")).not.toBeInTheDocument();
     });
   });
 
