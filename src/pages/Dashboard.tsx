@@ -414,6 +414,13 @@ export default function Dashboard() {
             {formatCentavos(budgetSummary.totalSpent)} of {formatCentavos(budgetSummary.totalBudgeted)} budgeted ·{" "}
             {usedPercent}%
           </p>
+          {/* shortcut: the contract has no unbudgeted figure, so it is the month total less the
+              budgeted spend (integer centavos); move it server-side if the contract gains one. */}
+          {total > budgetSummary.totalSpent && (
+            <p className="m-0 mt-1 font-mono text-xs tabular-nums text-ink">
+              {formatCentavos(total - budgetSummary.totalSpent)} in categories with no budget
+            </p>
+          )}
         </div>
       )}
 
@@ -523,6 +530,8 @@ export default function Dashboard() {
         <h2 id="recent-heading" className="m-0 font-display text-lg font-medium text-ink-hi">
           Recent
         </h2>
+        {/* The list is the latest five from any month; each row carries its own date. */}
+        {recentExpenses.length > 0 && <span className="mr-auto text-xs text-ink-3">Latest · any month</span>}
         {recentExpenses.length > 0 && (
           <Link to="/expenses" className="text-sm font-medium text-ink-hi underline-offset-4 hover:underline">
             See all expenses
@@ -565,11 +574,12 @@ export default function Dashboard() {
           <InfoTip text="Your total spend per category (all time), longest bar = highest spend." />
         </div>
         {/* Metadata, not navigation — so it reads as a caption rather than a fifth eyebrow. */}
-        {categoryData.length > 0 && (
-          <span className="shrink-0 text-xs text-ink-3">
-            {categoryData.length} {categoryData.length === 1 ? "category" : "categories"}
-          </span>
-        )}
+        {/* The report is all time, beside cards that are this month, so the card says so (TEN-581). */}
+        <span className="shrink-0 text-xs text-ink-3">
+          All time
+          {categoryData.length > 0 &&
+            ` · ${categoryData.length} ${categoryData.length === 1 ? "category" : "categories"}`}
+        </span>
       </div>
       {chartData.length === 0 ? (
         <div className="flex h-[200px] items-center justify-center text-sm text-ink-3">

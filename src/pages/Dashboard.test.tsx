@@ -854,6 +854,49 @@ describe("Dashboard render", () => {
     }
   });
 
+  // --- Period labels (TEN-581) ----------------------------------------------
+
+  describe("period labels", () => {
+    // Faked to mid-month of the fixtures' month, so the month keys below agree with the page's.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(noonManilaOn(15));
+    });
+
+    it("names Spending by Category's period on the card, not only in its tooltip", async () => {
+      await setup();
+      fireEvent.click(screen.getByRole("button", { name: /Insights/ }));
+
+      expect(within(section("categories")!).getByText("All time · 2 categories")).toBeInTheDocument();
+    });
+
+    it("says Recent spans any month, and dates a row from an earlier month", async () => {
+      const earlier = expense({ id: 3, description: "Last month's run", date: `${prevMonth}-20T09:00:00` });
+      mockGetExpensesPage.mockResolvedValue(
+        page([expense({ id: 4, description: "This month's run", date: `${currentMonth}-10T09:00:00` }), earlier]),
+      );
+      await setup();
+
+      const recent = within(section("recent")!);
+      expect(recent.getByText("Latest · any month")).toBeInTheDocument();
+      expect(recent.getByText(formatDate(earlier.date))).toBeInTheDocument();
+    });
+
+    it("states the spend in categories with no budget, when the month total is above the budgeted spend", async () => {
+      await setup();
+
+      // 1,157,395 this month, 812,345 of it in budgeted categories.
+      expect(text(hero())).toContain("₱3,450.50 in categories with no budget");
+    });
+
+    it("adds no such line when every peso spent is in a budgeted category", async () => {
+      mockGetMonthlyComparison.mockResolvedValue({ ...MOM, currentTotal: BUDGET.totalSpent });
+      await setup();
+
+      expect(text(hero())).not.toContain("in categories with no budget");
+    });
+  });
+
   // --- Month closed under budget ------------------------------------------
 
   it("celebrates once, in the hero, when last month closed with no budget over", async () => {
