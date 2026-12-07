@@ -15,6 +15,7 @@ import BudgetRuleCard from "../components/BudgetRuleCard";
 import CategoryCombobox from "../components/CategoryCombobox";
 import CurrencySelect from "../components/CurrencySelect";
 import MonthStepper from "../components/ui/MonthStepper";
+import { showToast } from "../components/ui/toast";
 import { Button, ConfirmDialog, IconButton, Modal, PageHeader, ProgressMeter, SelectionBar } from "../components/ui";
 import { useMultiSelect } from "../hooks/useMultiSelect";
 import { RATE_TTL_MS, rateCache } from "../lib/cache";
@@ -179,6 +180,7 @@ export default function Budget() {
       setCategories((prev) => [...prev, created]);
       setSelectedCategoryName(created.name);
       setCategoryId(created.id);
+      showToast(`Created category "${created.name}"`);
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message

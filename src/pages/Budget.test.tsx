@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Budget from "./Budget";
 import { createBudget, getBudgetSummary, getBudgets, updateBudget } from "../api/budgets";
-import { getCategories } from "../api/categories";
+import { createCategory, getCategories } from "../api/categories";
 import type { BudgetResponse, BudgetSummaryItem, BudgetSummaryResponse } from "../api/budgets";
 import { EXPENSE_CHANGED } from "../lib/events";
 
@@ -23,6 +23,7 @@ const mockGetBudgetSummary = vi.mocked(getBudgetSummary);
 const mockUpdateBudget = vi.mocked(updateBudget);
 const mockCreateBudget = vi.mocked(createBudget);
 const mockGetCategories = vi.mocked(getCategories);
+const mockCreateCategory = vi.mocked(createCategory);
 
 const budget = (over: Partial<BudgetResponse> = {}): BudgetResponse => ({
   id: 1,
@@ -551,5 +552,51 @@ describe("Budget load failures after the first load", () => {
     fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(screen.getByRole("progressbar", { name: "Food budget" })).toBeTruthy();
+  });
+});
+
+/**
+ * TEN-583: creating a category from Add Budget's combobox used to leave no trace but the field's
+ * value. The modal stays open, so the toast has to say it, in the server's spelling of the name.
+ */
+describe("Budget category created in Add Budget", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetCategories.mockResolvedValue([{ id: 7, name: "Food" } as never]);
+    mockGetBudgets.mockResolvedValue([]);
+    mockGetBudgetSummary.mockResolvedValue(summaryOf([]));
+  });
+
+  afterEach(() => {
+    document.querySelectorAll("[data-toast]").forEach((n) => n.remove());
+  });
+
+  it("confirms the new category with the name the server returned", async () => {
+    mockCreateCategory.mockResolvedValue({ id: 9, name: "Snacks" } as never);
+    render(<Budget />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add Budget" }));
+
+    const field = screen.getByPlaceholderText("Select or create a category");
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "snacks" } });
+    fireEvent.mouseDown(screen.getByText('"snacks"'));
+
+    expect(await screen.findByRole("status")).toHaveTextContent('Created category "Snacks"');
+    expect(mockCreateCategory).toHaveBeenCalledWith({ name: "snacks", icon: null });
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("shows no toast when the create fails", async () => {
+    mockCreateCategory.mockRejectedValue(new Error("boom"));
+    render(<Budget />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add Budget" }));
+
+    const field = screen.getByPlaceholderText("Select or create a category");
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "snacks" } });
+    fireEvent.mouseDown(screen.getByText('"snacks"'));
+
+    expect(await screen.findByText('Failed to create "snacks".')).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 });
