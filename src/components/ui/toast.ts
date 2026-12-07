@@ -14,10 +14,11 @@ export function showToast(text: string) {
   const el = document.createElement("div");
   el.setAttribute("role", "status");
   el.dataset.toast = "";
-  el.className =
-    "pointer-events-none fixed inset-x-4 bottom-6 z-[90] mx-auto w-fit rounded-2xl bg-cta px-5 py-3 text-center text-sm font-medium text-cta-fg shadow-lg";
   const dialogs = document.querySelectorAll('[aria-modal="true"]');
-  (dialogs[dialogs.length - 1] ?? document.body).appendChild(el);
+  const dialog = dialogs[dialogs.length - 1];
+  // Over a dialog it goes to the top: at the bottom it covers the dialog's Save and Cancel row.
+  el.className = `pointer-events-none fixed inset-x-4 ${dialog ? "top-6" : "bottom-6"} z-[90] mx-auto w-fit rounded-2xl bg-cta px-5 py-3 text-center text-sm font-medium text-cta-fg shadow-lg`;
+  (dialog ?? document.body).appendChild(el);
   setTimeout(() => { el.textContent = text; }, 0);
   setTimeout(() => el.remove(), TOAST_MS);
 }

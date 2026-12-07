@@ -8,7 +8,7 @@ describe("showToast", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    document.querySelectorAll("[data-toast]").forEach((n) => n.remove());
+    document.body.replaceChildren();
   });
 
   const toasts = () => document.querySelectorAll('[role="status"][data-toast]');
@@ -57,13 +57,14 @@ describe("showToast", () => {
     showToast("Created");
     expect(toasts()).toHaveLength(1);
     expect(toasts()[0].parentElement).toBe(inner);
-
-    outer.remove();
-    inner.remove();
+    // At the bottom it would cover the dialog's Save and Cancel row.
+    expect(toasts()[0]).toHaveClass("top-6");
+    expect(toasts()[0]).not.toHaveClass("bottom-6");
   });
 
   it("goes on <body> when no modal is open", () => {
     showToast("Saved");
     expect(toasts()[0].parentElement).toBe(document.body);
+    expect(toasts()[0]).toHaveClass("bottom-6");
   });
 });
