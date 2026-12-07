@@ -57,6 +57,18 @@ function previousMonth(yyyyMM: string): string {
   return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
 }
 
+/**
+ * The six calendar months ending at `month`, each with the report's total or 0. The report lists
+ * only months that had spending, so its last six rows can end months before today. Padding only:
+ * every total is the server's, untouched.
+ */
+function lastSixMonths(report: MonthlyReport[], month: string): MonthlyReport[] {
+  const totals = new Map(report.map((r) => [r.month, r.total]));
+  const months = [month];
+  while (months.length < 6) months.unshift(previousMonth(months[0]));
+  return months.map((m) => ({ month: m, total: totals.get(m) ?? 0 }));
+}
+
 /** How long each celebration holds the hero before the next one in the queue takes its place. */
 const CELEBRATION_HOLD_MS = 1500;
 
@@ -260,7 +272,8 @@ export default function Dashboard() {
         setToday(day);
         setCategoryData(cats);
         setRecentExpenses(expenses.content);
-        setMonthlyData(monthly);
+        // No rows at all keeps the empty state rather than six zero bars.
+        setMonthlyData(monthly.length > 0 ? lastSixMonths(monthly, month) : []);
         // "This month" is the current-month total, not the all-time category report.
         setTotal(mom.currentTotal);
         setBudgetSummary(budget);
@@ -626,7 +639,7 @@ export default function Dashboard() {
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={210} className="mt-4">
-          <BarChart data={monthlyData.slice(-6)} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+          <BarChart data={monthlyData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--ga-border)" />
             <XAxis
               dataKey="month"

@@ -62,6 +62,19 @@ vi.mock("../components/FeatureGate", () => ({
 vi.mock("../components/CategoryChip", () => ({
   default: ({ name }: { name: string }) => <span>{name}</span>,
 }));
+// Recharts draws nothing at jsdom's zero size, so the Monthly Trend chart is stubbed to list the
+// rows it was handed, as `month:total`.
+vi.mock("recharts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("recharts")>()),
+  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  BarChart: ({ data }: { data: { month: string; total: number }[] }) => (
+    <ol data-testid="monthly-bars">
+      {data.map((d) => (
+        <li key={d.month}>{`${d.month}:${d.total}`}</li>
+      ))}
+    </ol>
+  ),
+}));
 
 const mockGetBudgetSummary = vi.mocked(getBudgetSummary);
 const mockGetUpcomingBills = vi.mocked(getUpcomingBills);
@@ -853,6 +866,68 @@ describe("Dashboard render", () => {
     for (const c of CATEGORIES) {
       expect(categories.getByText(formatCentavos(c.total))).toBeInTheDocument();
     }
+  });
+
+  // --- Monthly Trend (TEN-582) ----------------------------------------------
+
+  describe("monthly trend", () => {
+    // The report lists only months that had spending; literal months, so these hold in any month.
+    const bars = async () => {
+      fireEvent.click(await screen.findByRole("button", { name: /Insights/ }));
+      return within(await screen.findByTestId("monthly-bars"))
+        .getAllByRole("listitem")
+        .map((li) => li.textContent);
+    };
+
+    it("runs the six calendar months to this one, a month with no spending at 0", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-05T04:00:00Z")); // noon, 5 Dec, Manila
+      mockGetMonthlyReport.mockResolvedValue([
+        { month: "2026-05", total: 100 },
+        { month: "2026-06", total: 200 },
+        { month: "2026-07", total: 300 },
+        { month: "2026-09", total: 500 },
+        { month: "2026-10", total: 600 },
+      ]);
+      mount();
+
+      expect(await bars()).toEqual([
+        "2026-07:300",
+        "2026-08:0",
+        "2026-09:500",
+        "2026-10:600",
+        "2026-11:0",
+        "2026-12:0",
+      ]);
+    });
+
+    it("ends at the Manila month, not the UTC one, at 00:30 on 1 Jan", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-31T16:30:00Z")); // 00:30 Manila, 1 Jan; still 31 Dec in UTC
+      mockGetMonthlyReport.mockResolvedValue([
+        { month: "2026-08", total: 800 },
+        { month: "2026-12", total: 1_200 },
+      ]);
+      mount();
+
+      expect(await bars()).toEqual([
+        "2026-08:800",
+        "2026-09:0",
+        "2026-10:0",
+        "2026-11:0",
+        "2026-12:1200",
+        "2027-01:0",
+      ]);
+    });
+
+    it("keeps the empty state, not six zero bars, when there is no monthly data", async () => {
+      mockGetMonthlyReport.mockResolvedValue([]);
+      await setup();
+      fireEvent.click(screen.getByRole("button", { name: /Insights/ }));
+
+      expect(within(section("monthly")!).getByText("No monthly data yet.")).toBeInTheDocument();
+      expect(screen.queryByTestId("monthly-bars")).not.toBeInTheDocument();
+    });
   });
 
   // --- Period labels (TEN-581) ----------------------------------------------
