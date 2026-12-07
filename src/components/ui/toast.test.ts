@@ -40,9 +40,30 @@ describe("showToast", () => {
     expect(toasts()).toHaveLength(0);
   });
 
-  // Add Budget keeps its Modal (z-[80]) open while the toast confirms a new category.
-  it("stacks above an open modal", () => {
+  // Over Add Budget's open modal it must not swallow taps meant for Save or Cancel.
+  it("lets clicks through", () => {
     showToast("Created");
-    expect(toasts()[0].className).toContain("z-[90]");
+    expect(toasts()[0]).toHaveClass("pointer-events-none");
+  });
+
+  // A screen reader confined to an open aria-modal dialog ignores a live region outside it.
+  it("goes inside the topmost open modal dialog", () => {
+    const outer = document.createElement("div");
+    outer.setAttribute("aria-modal", "true");
+    const inner = document.createElement("div");
+    inner.setAttribute("aria-modal", "true");
+    document.body.append(outer, inner);
+
+    showToast("Created");
+    expect(toasts()).toHaveLength(1);
+    expect(toasts()[0].parentElement).toBe(inner);
+
+    outer.remove();
+    inner.remove();
+  });
+
+  it("goes on <body> when no modal is open", () => {
+    showToast("Saved");
+    expect(toasts()[0].parentElement).toBe(document.body);
   });
 });
