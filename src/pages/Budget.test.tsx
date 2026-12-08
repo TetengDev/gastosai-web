@@ -57,6 +57,7 @@ const summaryOf = (items: BudgetSummaryItem[], month = "2026-09"): BudgetSummary
   safeToSpend: 0,
   dailyAllowance: 0,
   percentUsed: 0,
+  unpaidBills: 0,
 });
 
 /**

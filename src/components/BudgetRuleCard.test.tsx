@@ -114,6 +114,7 @@ describe("BudgetRuleCard bucket meters", () => {
     spent: 0,
     remaining: 50_000,
     percentUsed: 0,
+    status: "ON_TRACK",
     ...over,
   });
 
@@ -167,7 +168,7 @@ describe("BudgetRuleCard month changes", () => {
     const forMonth = (month: string, spent: number): BudgetRuleSummary => ({
       ...summary,
       month,
-      buckets: [{ bucket: "NEEDS", percent: 50, target: 50_000, spent, remaining: 50_000 - spent, percentUsed: spent / 500 }],
+      buckets: [{ bucket: "NEEDS", percent: 50, target: 50_000, spent, remaining: 50_000 - spent, percentUsed: spent / 500, status: "ON_TRACK" }],
     });
     let resolveOld!: (s: BudgetRuleSummary) => void;
     let resolveNew!: (s: BudgetRuleSummary) => void;
