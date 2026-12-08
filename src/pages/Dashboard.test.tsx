@@ -422,6 +422,22 @@ describe("Dashboard render", () => {
       expect(within(hero()).getByTestId("hero-status").textContent).toBe(`Over by ${formatCentavos(120_000)}`);
       expect(within(hero()).queryByTestId("hero-bills")).toBeNull();
     });
+
+    it("shows no bills line when no budget is set, since the status line asks for one instead", async () => {
+      budgets({ ...BUDGET, unpaidBills: 528_000, items: [] });
+      await setup();
+
+      expect(within(hero()).getByTestId("hero-status")).toHaveTextContent("No budget set for this month.");
+      expect(within(hero()).queryByTestId("hero-bills")).toBeNull();
+    });
+
+    it("shows no bills line on the cheer line for last month", async () => {
+      budgets({ ...BUDGET, unpaidBills: 528_000 }, { ...PREV_BUDGET, items: [item()] });
+      await setup();
+
+      expect(within(hero()).getByTestId("hero-status")).toHaveTextContent("closed under budget. Nice one.");
+      expect(within(hero()).queryByTestId("hero-bills")).toBeNull();
+    });
   });
 
   it("counts today in the days left, so the last day of the month reads 1 day", async () => {
