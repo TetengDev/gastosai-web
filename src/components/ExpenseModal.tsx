@@ -18,12 +18,12 @@ import {
 import { CAT_TTL_MS, RATE_TTL_MS, getCategoryCache, rateCache, setCategoryCache } from "../lib/cache";
 import CurrencySelect from "./CurrencySelect";
 import { Button, Modal } from "./ui";
+import { showToast } from "./ui/toast";
 import { useAuth } from "../context/AuthContext";
 
 const CHIP_COUNT = 6;
 /** How long the confirmation waits for the post-save budget summary before stating the amount alone. */
 const SUMMARY_WAIT_MS = 1500;
-const TOAST_MS = 4000;
 
 /**
  * `yyyy-mm-ddTHH:mm` for Manila's now: the value a `datetime-local` input takes, as wall-clock
@@ -44,8 +44,8 @@ function manilaNow(now = new Date()): string {
  * R19's line. `remaining` is the server's figure for the category's budget line in the expense's
  * month, read after the save; nothing here is derived from budgeted or spent.
  */
-async function loggedLine(req: ExpenseRequest): Promise<string> {
-  const logged = `Logged ${formatCurrencyAmount(req.amount, req.currency ?? "PHP")}`;
+async function loggedLine(req: ExpenseRequest, verb: "Logged" | "Saved"): Promise<string> {
+  const logged = `${verb} ${formatCurrencyAmount(req.amount, req.currency ?? "PHP")}`;
   const month = req.date ? req.date.slice(0, 7) : manilaMonth();
   const summary = await Promise.race([
     getBudgetSummary(month),
@@ -56,23 +56,6 @@ async function loggedLine(req: ExpenseRequest): Promise<string> {
   return remaining >= 0
     ? `${logged} · ${formatCentavos(remaining)} left in ${req.category}`
     : `${logged} · Over by ${formatCentavos(-remaining)} in ${req.category}`;
-}
-
-/**
- * ponytail: a one-off imperative toast, not a primitive (R17). Both hosts unmount the modal the
- * moment `onSave` resolves, so it lives on <body>. Move it to components/ui/ when a second caller
- * appears. The live region goes in empty and is filled a tick later, so screen readers announce it.
- */
-function showToast(text: string) {
-  document.querySelectorAll("[data-expense-toast]").forEach((n) => n.remove());
-  const el = document.createElement("div");
-  el.setAttribute("role", "status");
-  el.dataset.expenseToast = "";
-  el.className =
-    "fixed inset-x-4 bottom-6 z-[60] mx-auto w-fit rounded-2xl bg-cta px-5 py-3 text-center text-sm font-medium text-cta-fg shadow-lg";
-  document.body.appendChild(el);
-  setTimeout(() => { el.textContent = text; }, 0);
-  setTimeout(() => el.remove(), TOAST_MS);
 }
 
 interface Props {
@@ -176,7 +159,7 @@ export default function ExpenseModal({ expense, onSave, onClose }: Props) {
       const req = { ...form, amount };
       await onSave(req);
       // The host has closed the modal by now; the line is built and shown without it.
-      if (!expense) void loggedLine(req).then(showToast);
+      void loggedLine(req, expense ? "Saved" : "Logged").then(showToast);
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data

@@ -29,7 +29,7 @@ beforeEach(() => {
 
 // The confirmation is appended to <body> on purpose (R17), so RTL's cleanup does not see it.
 afterEach(() => {
-  document.querySelectorAll("[data-expense-toast]").forEach((n) => n.remove());
+  document.querySelectorAll("[data-toast]").forEach((n) => n.remove());
 });
 
 /**
@@ -441,15 +441,16 @@ describe("ExpenseModal logged toast", () => {
     expect(mockGetBudgetSummary).not.toHaveBeenCalled();
   });
 
-  it("shows nothing for an edit", async () => {
+  // TEN-583: an edit confirms like a create, with the same server `remaining` for its month.
+  it("says Saved for an edit", async () => {
+    mockGetBudgetSummary.mockResolvedValue(summaryWith(175_000));
     const user = userEvent.setup();
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseModal expense={expenseIn("Food", 9)} onSave={onSave} onClose={vi.fn()} />);
 
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    await act(async () => {});
-    expect(screen.queryByRole("status")).toBeNull();
-    expect(mockGetBudgetSummary).not.toHaveBeenCalled();
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved ₱1.00 · ₱1,750.00 left in Food");
+    expect(mockGetBudgetSummary).toHaveBeenCalledWith("2026-11");
   });
 });
