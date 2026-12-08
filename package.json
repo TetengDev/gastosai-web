@@ -22,7 +22,7 @@
     "load:local": "node e2e/load/run.ts"
   },
   "dependencies": {
-    "@tetengdev/gastosai-api-contract": "3.5.0",
+    "@tetengdev/gastosai-api-contract": "3.7.0",
     "axios": "^1.21.1",
     "lucide-react": "^1.81.0",
     "react": "^19.3.1",

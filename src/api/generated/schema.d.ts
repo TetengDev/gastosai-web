@@ -2393,6 +2393,11 @@ export interface components {
             percentUsed?: number;
             remaining?: number;
             spent?: number;
+            /**
+             * @description Banding derived from `percentUsed`, by the same thresholds as a category budget line: `WARNING` at 80%, `OVER_BUDGET` at 100%. It reports how much of the allocation is used; for the `SAVINGS` bucket the client decides the tone, since passing a savings target is not bad news.
+             * @enum {string}
+             */
+            status?: "ON_TRACK" | "WARNING" | "OVER_BUDGET";
             target?: number;
         };
         BucketSummaryV2: {
@@ -2406,6 +2411,11 @@ export interface components {
             remaining?: number;
             /** Format: int64 */
             spent?: number;
+            /**
+             * @description Banding derived from `percentUsed`, by the same thresholds as a category budget line: `WARNING` at 80%, `OVER_BUDGET` at 100%. It reports how much of the allocation is used; for the `SAVINGS` bucket the client decides the tone, since passing a savings target is not bad news.
+             * @enum {string}
+             */
+            status?: "ON_TRACK" | "WARNING" | "OVER_BUDGET";
             /** Format: int64 */
             target?: number;
         };
@@ -2701,6 +2711,11 @@ export interface components {
             totalBudgeted?: number;
             /** Format: int64 */
             totalSpent?: number;
+            /**
+             * Format: int64
+             * @description Base-currency total of this month's bill occurrences for active bills not marked paid for this month, in centavos. A weekly bill marked paid counts as paid for every occurrence. 0 when nothing is unpaid, never null.
+             */
+            unpaidBills?: number;
         };
         /** @description How many expenses a bulk delete actually removed. */
         BulkDeleteChatResult: {
