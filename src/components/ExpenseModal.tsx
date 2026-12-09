@@ -347,7 +347,9 @@ export default function ExpenseModal({ expense, onSave, onClose }: Props) {
             </div>
           </div>
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-          <div className="flex gap-3 pt-2">
+          {/* Sticks to the bottom of the overlay's scroll, so Save stays on screen on a phone (TEN-584).
+              The negative margins take over the panel's padding, so a form that fits lays out as before. */}
+          <div className="sticky bottom-0 -mx-8 -mb-8 flex gap-3 rounded-b-[21px] bg-surface px-8 pt-2 pb-8">
             <Button type="button" variant="secondary" className="flex-1" onClick={onClose}>
               Cancel
             </Button>

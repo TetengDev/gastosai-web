@@ -454,3 +454,23 @@ describe("ExpenseModal logged toast", () => {
     expect(mockGetBudgetSummary).toHaveBeenCalledWith("2026-11");
   });
 });
+
+// TEN-584: at 390x844 the filled form is taller than the screen, and Save sat below the fold.
+// jsdom has no layout, so this pins the structure that keeps it reachable: the action row is a
+// sticky footer at the bottom of the overlay's scroll, painted over the fields that pass beneath.
+describe("ExpenseModal action row", () => {
+  beforeEach(() => {
+    mockGetCategories.mockResolvedValue([]);
+    mockUseAuth.mockReturnValue({ user: null } as unknown as ReturnType<typeof useAuth>);
+  });
+
+  it("keeps Cancel and Save in a sticky footer at the end of the form", () => {
+    render(<ExpenseModal onSave={vi.fn()} onClose={vi.fn()} />);
+    const footer = screen.getByRole("button", { name: "Save" }).parentElement!;
+
+    expect(footer).toContainElement(screen.getByRole("button", { name: "Cancel" }));
+    expect(footer.parentElement!.tagName).toBe("FORM");
+    expect(footer.parentElement!.lastElementChild).toBe(footer);
+    expect(footer).toHaveClass("sticky", "bottom-0", "bg-surface");
+  });
+});
