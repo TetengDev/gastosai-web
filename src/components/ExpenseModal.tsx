@@ -176,7 +176,8 @@ export default function ExpenseModal({ expense, onSave, onClose }: Props) {
 
   return (
     <Modal open onClose={onClose} title={expense ? "Edit Expense" : "New Expense"}>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Every field (all but the sticky last child) scrolls clear of that row when it takes focus (WCAG 2.4.11). */}
+        <form onSubmit={handleSubmit} className="space-y-4 [&>:not(:last-child)_*]:scroll-mb-32">
           <div>
             <label htmlFor={`${ids}-amount`} className={labelClass}>Amount</label>
             <div className="relative">
@@ -346,8 +347,12 @@ export default function ExpenseModal({ expense, onSave, onClose }: Props) {
               </label>
             </div>
           </div>
-          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-          <div className="flex gap-3 pt-2">
+          {/* Sticks to the bottom of the overlay's scroll, so Save stays on screen on a phone (TEN-584).
+              The negative margins take over the panel's padding, so a form that fits lays out as before;
+              -bottom-6 cancels Modal's p-6, which would otherwise leave a strip of fields showing below. */}
+          <div className="sticky -bottom-6 -mx-8 -mb-8 flex flex-wrap gap-3 rounded-b-[21px] bg-surface px-8 pt-2 pb-8">
+            {/* In here, not above: with Save on screen and no scroll, a failure above it would be off screen. */}
+            {error && <p role="alert" className="w-full text-sm text-danger">{error}</p>}
             <Button type="button" variant="secondary" className="flex-1" onClick={onClose}>
               Cancel
             </Button>

@@ -454,3 +454,43 @@ describe("ExpenseModal logged toast", () => {
     expect(mockGetBudgetSummary).toHaveBeenCalledWith("2026-11");
   });
 });
+
+// TEN-584: at 390x844 the filled form is taller than the screen, and Save sat below the fold.
+// jsdom has no layout, so this pins the structure that keeps it reachable: the action row is a
+// sticky footer at the bottom of the overlay's scroll, painted over the fields that pass beneath.
+describe("ExpenseModal action row", () => {
+  beforeEach(() => {
+    mockGetCategories.mockResolvedValue([]);
+    mockUseAuth.mockReturnValue({ user: null } as unknown as ReturnType<typeof useAuth>);
+  });
+
+  it("keeps Cancel and Save in a sticky footer at the end of the form", () => {
+    render(<ExpenseModal onSave={vi.fn()} onClose={vi.fn()} />);
+    const footer = screen.getByRole("button", { name: "Save" }).parentElement!;
+
+    expect(footer).toContainElement(screen.getByRole("button", { name: "Cancel" }));
+    expect(footer.parentElement!.tagName).toBe("FORM");
+    expect(footer.parentElement!.lastElementChild).toBe(footer);
+    expect(footer).toHaveClass("sticky", "-bottom-6", "bg-surface");
+  });
+
+  // WCAG 2.4.11: a field reached by Tab scrolls clear of the row, not to the screen edge under it.
+  it("keeps a focused field scrolled clear of the sticky footer", () => {
+    render(<ExpenseModal onSave={vi.fn()} onClose={vi.fn()} />);
+    const form = screen.getByRole("button", { name: "Save" }).closest("form")!;
+
+    expect(form).toHaveClass("[&>:not(:last-child)_*]:scroll-mb-32");
+  });
+
+  // Save no longer needs a scroll, so a failure shown above the row would sit below the fold.
+  it("shows a save failure inside the sticky footer, beside Save", async () => {
+    const user = userEvent.setup();
+    render(<ExpenseModal onSave={vi.fn().mockRejectedValue(new Error("boom"))} onClose={vi.fn()} />);
+    await user.type(screen.getByPlaceholderText("0.00"), "5");
+    await user.type(screen.getByPlaceholderText("Lunch at Jollibee"), "Lunch");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    const footer = screen.getByRole("button", { name: "Save" }).parentElement!;
+    expect(footer).toContainElement(await screen.findByRole("alert"));
+  });
+});
