@@ -17,7 +17,7 @@ export default function AnnouncementBar() {
   };
 
   return (
-    <div className="relative flex h-9 flex-shrink-0 items-center justify-center gap-3.5 bg-hero px-12 text-[13px] text-white">
+    <div className="relative flex min-h-9 flex-shrink-0 items-center justify-center gap-3.5 bg-hero px-12 py-1.5 text-[13px] text-white">
       <span className="opacity-85">
         AI insights, chat, and receipt scanning are built in — no setup needed.
       </span>
