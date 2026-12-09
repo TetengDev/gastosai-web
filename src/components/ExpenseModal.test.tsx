@@ -471,6 +471,6 @@ describe("ExpenseModal action row", () => {
     expect(footer).toContainElement(screen.getByRole("button", { name: "Cancel" }));
     expect(footer.parentElement!.tagName).toBe("FORM");
     expect(footer.parentElement!.lastElementChild).toBe(footer);
-    expect(footer).toHaveClass("sticky", "bottom-0", "bg-surface");
+    expect(footer).toHaveClass("sticky", "-bottom-6", "bg-surface");
   });
 });
