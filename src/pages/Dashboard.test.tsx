@@ -185,6 +185,7 @@ const BUDGET: BudgetSummaryResponse = {
   totalSpent: 812_345,
   // The server's figure, deliberately not 812,345 / 1,500,000 (54%): the hero must show this one.
   percentUsed: 61,
+  unpaidBills: 0,
   items: [item()],
 };
 
@@ -386,6 +387,57 @@ describe("Dashboard render", () => {
     expect(within(hero()).getByTestId("hero-status")).toHaveTextContent(
       `A budget ran over · ${leftFor(BUDGET.safeToSpend)}`,
     );
+  });
+
+  // TEN-586: the server's `unpaidBills` sits beside "left"; the browser neither sums nor subtracts it.
+  describe("unpaid bills", () => {
+    it("shows the server's figure beside left, and says it is not taken out of it", async () => {
+      budgets({ ...BUDGET, unpaidBills: 528_000 });
+      await setup();
+
+      const line = within(hero()).getByTestId("hero-bills");
+      expect(line.textContent).toBe(`${formatCentavos(528_000)} in bills still unpaid this month, not taken out of left.`);
+      expect(line.textContent).toBe("₱5,280.00 in bills still unpaid this month, not taken out of left.");
+    });
+
+    it("leaves left as the server's safeToSpend, not less the bills", async () => {
+      budgets({ ...BUDGET, unpaidBills: 528_000 });
+      await setup();
+
+      expect(within(hero()).getByTestId("hero-status")).toHaveTextContent(leftFor(BUDGET.safeToSpend));
+      expect(text(hero())).not.toContain(formatCentavos(BUDGET.safeToSpend - 528_000));
+    });
+
+    it("shows no bills line when nothing is unpaid", async () => {
+      await setup();
+
+      expect(within(hero()).queryByTestId("hero-bills")).toBeNull();
+      expect(text(hero())).not.toContain("unpaid");
+    });
+
+    it("shows no bills line when the status line has no left to sit beside", async () => {
+      budgets({ ...BUDGET, safeToSpend: -120_000, unpaidBills: 528_000, items: [item({ status: "OVER_BUDGET" })] });
+      await setup();
+
+      expect(within(hero()).getByTestId("hero-status").textContent).toBe(`Over by ${formatCentavos(120_000)}`);
+      expect(within(hero()).queryByTestId("hero-bills")).toBeNull();
+    });
+
+    it("shows no bills line when no budget is set, since the status line asks for one instead", async () => {
+      budgets({ ...BUDGET, unpaidBills: 528_000, items: [] });
+      await setup();
+
+      expect(within(hero()).getByTestId("hero-status")).toHaveTextContent("No budget set for this month.");
+      expect(within(hero()).queryByTestId("hero-bills")).toBeNull();
+    });
+
+    it("shows no bills line on the cheer line for last month", async () => {
+      budgets({ ...BUDGET, unpaidBills: 528_000 }, { ...PREV_BUDGET, items: [item()] });
+      await setup();
+
+      expect(within(hero()).getByTestId("hero-status")).toHaveTextContent("closed under budget. Nice one.");
+      expect(within(hero()).queryByTestId("hero-bills")).toBeNull();
+    });
   });
 
   it("counts today in the days left, so the last day of the month reads 1 day", async () => {

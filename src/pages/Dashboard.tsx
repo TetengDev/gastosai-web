@@ -438,6 +438,17 @@ export default function Dashboard() {
       >
         {statusLine(mood, budgetSummary, daysLeft, monthCelebration && previousMonth(currentMonth))}
       </p>
+      {/* The server's `unpaidBills`, beside "left" and never subtracted from it (TEN-586). Shown only
+          where the status line says "left": not on an unbudgeted (which covers empty), over or cheer line. */}
+      {budgetSummary &&
+        budgetSummary.unpaidBills > 0 &&
+        budgetSummary.items.length > 0 &&
+        budgetSummary.safeToSpend >= 0 &&
+        !(mood === "cheer" && monthCelebration && previousMonth(currentMonth)) && (
+          <p data-testid="hero-bills" className="m-0 mt-1 text-sm text-ink">
+            {formatCentavos(budgetSummary.unpaidBills)} in bills still unpaid this month, not taken out of left.
+          </p>
+        )}
       {/* The cheer line is about last month; it must not hide that this one is over. */}
       {mood === "cheer" && budgetSummary && budgetSummary.items.length > 0 && budgetSummary.safeToSpend < 0 && (
         <p className="m-0 mt-1 text-base font-medium text-warn-ink">
