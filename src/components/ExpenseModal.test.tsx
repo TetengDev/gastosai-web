@@ -473,4 +473,16 @@ describe("ExpenseModal action row", () => {
     expect(footer.parentElement!.lastElementChild).toBe(footer);
     expect(footer).toHaveClass("sticky", "-bottom-6", "bg-surface");
   });
+
+  // Save no longer needs a scroll, so a failure shown above the row would sit below the fold.
+  it("shows a save failure inside the sticky footer, beside Save", async () => {
+    const user = userEvent.setup();
+    render(<ExpenseModal onSave={vi.fn().mockRejectedValue(new Error("boom"))} onClose={vi.fn()} />);
+    await user.type(screen.getByPlaceholderText("0.00"), "5");
+    await user.type(screen.getByPlaceholderText("Lunch at Jollibee"), "Lunch");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    const footer = screen.getByRole("button", { name: "Save" }).parentElement!;
+    expect(footer).toContainElement(await screen.findByRole("alert"));
+  });
 });
