@@ -474,6 +474,14 @@ describe("ExpenseModal action row", () => {
     expect(footer).toHaveClass("sticky", "-bottom-6", "bg-surface");
   });
 
+  // WCAG 2.4.11: a field reached by Tab scrolls clear of the row, not to the screen edge under it.
+  it("keeps a focused field scrolled clear of the sticky footer", () => {
+    render(<ExpenseModal onSave={vi.fn()} onClose={vi.fn()} />);
+    const form = screen.getByRole("button", { name: "Save" }).closest("form")!;
+
+    expect(form).toHaveClass("[&>:not(:last-child)_*]:scroll-mb-32");
+  });
+
   // Save no longer needs a scroll, so a failure shown above the row would sit below the fold.
   it("shows a save failure inside the sticky footer, beside Save", async () => {
     const user = userEvent.setup();

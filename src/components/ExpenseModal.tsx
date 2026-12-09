@@ -176,7 +176,8 @@ export default function ExpenseModal({ expense, onSave, onClose }: Props) {
 
   return (
     <Modal open onClose={onClose} title={expense ? "Edit Expense" : "New Expense"}>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Every field (all but the sticky last child) scrolls clear of that row when it takes focus (WCAG 2.4.11). */}
+        <form onSubmit={handleSubmit} className="space-y-4 [&>:not(:last-child)_*]:scroll-mb-32">
           <div>
             <label htmlFor={`${ids}-amount`} className={labelClass}>Amount</label>
             <div className="relative">
